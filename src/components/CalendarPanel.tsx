@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
+  compareGoogleEvents,
   currentOrigin,
   loadGis,
   suggestedAuthorizedOrigins,
@@ -134,7 +135,7 @@ export function CalendarPanel({
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     const google = googleEvents
       .filter((e) => e.date === iso)
-      .sort((a, b) => (a.timeLabel ?? '').localeCompare(b.timeLabel ?? ''))
+      .sort(compareGoogleEvents)
     return { local, google }
   }
 

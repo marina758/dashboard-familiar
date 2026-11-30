@@ -3,6 +3,18 @@ export type GoogleCalEvent = {
   date: string // YYYY-MM-DD
   title: string
   timeLabel: string | null // e.g. "14:30" or null if all-day
+  /** Epoch ms for chronological sort (all-day ≈ local midnight). */
+  startMs: number
+}
+
+/** Ascending by date, then start time (all-day first that day). */
+export function compareGoogleEvents(
+  a: GoogleCalEvent,
+  b: GoogleCalEvent,
+): number {
+  if (a.date !== b.date) return a.date.localeCompare(b.date)
+  if (a.startMs !== b.startMs) return a.startMs - b.startMs
+  return a.title.localeCompare(b.title, 'es')
 }
 
 type TokenResponse = {
@@ -488,18 +500,23 @@ export async function fetchGoogleEvents(
           date: cursor,
           title,
           timeLabel: null,
+          startMs: new Date(`${cursor}T00:00:00`).getTime(),
         })
         cursorDate.setDate(cursorDate.getDate() + 1)
       }
     } else if (item.start?.dateTime) {
+      const start = new Date(item.start.dateTime)
       events.push({
         id: item.id,
         date: localDateFromDateTime(item.start.dateTime),
         title,
         timeLabel: timeFromDateTime(item.start.dateTime) || null,
+        startMs: start.getTime(),
       })
     }
   }
+
+  events.sort(compareGoogleEvents)
 
   console.info('[Google Calendar] parsed items', {
     raw: json.items?.length ?? 0,

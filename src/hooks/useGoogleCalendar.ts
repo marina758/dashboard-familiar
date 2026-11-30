@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
+  compareGoogleEvents,
   connectGoogle,
   consumeRedirectToken,
   disconnectGoogle,
@@ -69,7 +70,7 @@ export function useGoogleCalendar(options: Options = {}) {
         if (cancelled) return
         const merged = new Map<string, GoogleCalEvent>()
         for (const ev of [...current, ...next]) merged.set(ev.id, ev)
-        const list = [...merged.values()]
+        const list = [...merged.values()].sort(compareGoogleEvents)
         setEvents(list)
         setLoading(false)
         setStatus(
